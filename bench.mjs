@@ -4,7 +4,7 @@ import path from 'node:path'
 import { chromium } from 'playwright-core'
 
 // node bench.mjs [name=path/to/react/build/node_modules ...]
-const variants = [['npm', ''], ...process.argv.slice(2).map((arg) => arg.split(/=(.*)/s).slice(0, 2))]
+const variants = [['react', ''], ...process.argv.slice(2).map((arg) => arg.split(/=(.*)/s).slice(0, 2))]
 const rounds = Number(process.env.ROUNDS ?? 5)
 const root = import.meta.dirname
 const types = { '.css': 'text/css', '.html': 'text/html', '.js': 'text/javascript' }

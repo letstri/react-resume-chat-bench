@@ -7,7 +7,7 @@ npm install
 node bench.mjs pr=/path/to/react/build/node_modules
 ```
 
-`npm` (React 19.3.1) is always measured. Each extra `name=path` is a React build to compare with it. Build React with both flags on in `packages/shared/ReactFeatureFlags.js`:
+`react` (React 19.3.1) is always measured. Each extra `name=path` is a React build to compare with it. Build React with both flags on in `packages/shared/ReactFeatureFlags.js`:
 
 ```sh
 RELEASE_CHANNEL=stable node ./scripts/rollup/build.js react/index,react/jsx,react/compiler-runtime,react-dom/index,react-dom/client,scheduler --type=NODE_PROD
@@ -25,9 +25,9 @@ Each row shows when the last message of the new chat rendered, and how many rend
 
 ## Results
 
-React 19.3.1 from npm against the PR at [`589adaf`](https://github.com/react/react/commit/589adaf19d) with both flags on. Apple M2 Pro, Chrome 159, median of 5 rounds. 4x is Chrome's CPU throttling.
+React 19.3.1 against React with the PR at [`589adaf`](https://github.com/react/react/commit/589adaf19d) with both flags on. Apple M2 Pro, Chrome 159, median of 5 rounds. 4x is Chrome's CPU throttling.
 
-| Opening a chat with 40 turns | npm, 1x | PR, 1x | npm, 4x | PR, 4x |
+| Opening a chat with 40 turns | React, 1x | React + PR, 1x | React, 4x | React + PR, 4x |
 | --- | ---: | ---: | ---: | ---: |
 | Open | 124 ms | 128 ms | 458 ms | 502 ms |
 | Open, click every 50 ms | 5024 ms | **120 ms** | 5261 ms | **437 ms** |
@@ -40,7 +40,7 @@ With the PR every message renders once. Without it, they render up to 6610 times
 
 JS heap after GC, with a 40-turn chat open:
 
-| | npm | PR |
+| | React | React + PR |
 | --- | ---: | ---: |
 | This benchmark, right after opening | 8.45 MB | 8.49 MB |
 | This benchmark, after 200 chunks | 9.22 MB | 9.28 MB |
