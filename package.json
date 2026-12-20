@@ -1,0 +1,16 @@
+{
+  "name": "react-resume-chat-bench",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "bench": "node bench.mjs"
+  },
+  "dependencies": {
+    "@vitejs/plugin-react": "^6.1.1",
+    "playwright-core": "1.66.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "streamdown": "2.8.2",
+    "vite": "^8.3.8"
+  }
+}
