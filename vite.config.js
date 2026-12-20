@@ -1,8 +1,10 @@
 import path from 'node:path'
+import { redact } from '@tanstack/redact/vite'
 import react from '@vitejs/plugin-react'
 
-// REACT_DIR is build/node_modules of a React checkout. Without it, React comes from npm.
-const dir = process.env.REACT_DIR && path.resolve(process.env.REACT_DIR)
+// REACT_DIR is build/node_modules of a React checkout, or "redact". Without it, React comes from npm.
+const useRedact = process.env.REACT_DIR === 'redact'
+const dir = process.env.REACT_DIR && !useRedact && path.resolve(process.env.REACT_DIR)
 
 export default {
   base: './',
@@ -15,5 +17,5 @@ export default {
         ])
       : [],
   },
-  plugins: [react()],
+  plugins: [react(), useRedact && redact()],
 }

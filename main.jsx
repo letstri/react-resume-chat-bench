@@ -29,11 +29,11 @@ const history = (turns, id) =>
     { id: `${id}-q${i}`, text: `Show me the top customers for period ${i}` },
     { id: `${id}-a${i}`, text: answer(i) },
   ]).flat()
-const long = Array.from({ length: 8 }, (_, i) => answer(500 + i)).join('\n')
+const long = Array.from({ length: 12 }, (_, i) => answer(500 + i)).join('\n')
 const wait = (ms) => new Promise((resolve) => setTimeout(resolve, ms))
 
-// What chat B rendered, and when
-let log = null
+// How many times chat B's messages rendered
+let renders = null
 
 const Actions = () =>
   ['Copy', 'Retry', 'Good', 'Bad'].map((label) => (
@@ -43,7 +43,7 @@ const Actions = () =>
   ))
 
 const Message = memo(function Message({ id, text }) {
-  if (log && id.startsWith('b')) log.push(performance.now())
+  if (renders !== null && id.startsWith('b')) renders++
   return (
     <article>
       <Streamdown controls={false}>{text}</Streamdown>
@@ -113,7 +113,7 @@ createRoot(document.getElementById('root')).render(<><Draft /><Page /></>)
 
 const opened = async (turns) => {
   const messages = history(turns, 'b')
-  log = []
+  renders = 0
   const start = performance.now()
   await new Promise((resolve) => {
     const observer = new MutationObserver(() => {
@@ -126,18 +126,23 @@ const opened = async (turns) => {
     startTransition(() => show(messages))
   })
   const total = performance.now() - start
-  const times = log
-  log = null
-  return { total, renders: times.length, messages: messages.length, lastRender: times.at(-1) - start }
+  const result = { total, renders, messages: messages.length }
+  renders = null
+  return result
 }
 
 window.bench = {
   // Open a chat. With `every`, a click updates something else every so many ms.
   async open({ turns, every }) {
-    const timer = every ? setInterval(() => press(), every) : 0
+    let updates = 0
+    const click = () => {
+      press()
+      updates++
+    }
+    const timer = every ? setInterval(click, every) : 0
     const result = await opened(turns)
     clearInterval(timer)
-    return result
+    return { ...result, updates }
   },
   // Open a chat while the one on the screen streams an answer, a chunk every 50 ms.
   async switch({ cost = 0, turns }) {
@@ -153,7 +158,7 @@ window.bench = {
     const first = chunks
     const result = await opened(turns)
     clearInterval(timer)
-    return { ...result, chunks: chunks - first }
+    return { ...result, updates: chunks - first }
   },
   // Keep a chat open while it streams, for memory.
   async stream({ turns, updates }) {
@@ -162,7 +167,7 @@ window.bench = {
     show('streaming')
     await wait(1000)
     for (let i = 1; i <= updates; i++) {
-      push([...before, { id: 'a-live', text: long.slice(0, (i % 100) * 55) }])
+      push([...before, { id: 'a-live', text: long.slice(0, i * 55) }])
       await wait(50)
     }
   },
